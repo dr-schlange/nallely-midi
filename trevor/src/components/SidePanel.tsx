@@ -7,7 +7,12 @@ import type {
 	VirtualDeviceWithSection,
 } from "../model";
 import { useTrevorDispatch, useTrevorSelector } from "../store";
-import { setOldView, setRackZoom } from "../store/runtimeSlice";
+import {
+	setBarSelection,
+	setOldView,
+	setRackZoom,
+} from "../store/runtimeSlice";
+import { generateAcronym } from "../utils/utils";
 import { useTrevorWebSocket } from "../websockets/websocket";
 import { ConnectionList } from "./ConnectionList";
 import { DeviceInfoPanel } from "./DeviceInfoPanel";
@@ -80,6 +85,41 @@ export const SidePanel = ({
 	const currentAddress = useTrevorSelector(
 		(state) => state.runTime.currentAddress,
 	);
+
+	const barSelection = useTrevorSelector((state) => state.runTime.barSelection);
+	const associateMode = useTrevorSelector(
+		(state) => state.runTime.associateMode,
+	);
+	const selectedLines = useMemo(() => {
+    if (!associateMode || barSelection === null) {
+      return null;
+    }
+		const [deviceId, sectionName, portName] = barSelection.split("::");
+		const virtual = virtual_devices.find((d) => d.id === Number(deviceId));
+		const midi = midi_devices.find((d) => d.id === Number(deviceId));
+		const short = (name: string) => generateAcronym(name, 7, true);
+		if (virtual) {
+			const port = virtual.meta.parameters.find((p) => p.cv_name === portName);
+			return [short(virtual.repr), short(port?.name ?? portName)];
+		}
+		if (midi) {
+			const section = midi.meta.sections.find(
+				(s) =>
+					s.name === sectionName ||
+					s.pads_or_keys?.section_name === sectionName,
+			);
+			const port = [
+				...(section?.parameters ?? []),
+				...(section?.pitchwheels ?? []),
+			].find((p) => p.name === portName);
+			return [
+				short(midi.repr),
+				short(sectionName),
+				short(port?.name ?? section?.pads_or_keys?.name ?? portName),
+			];
+		}
+		return null;
+	}, [associateMode, barSelection, virtual_devices, midi_devices]);
 
 	const all_devices = useMemo(
 		() => [...midi_devices, ...virtual_devices],
@@ -340,6 +380,28 @@ export const SidePanel = ({
 							}}
 							onClick={() => trevorSocket?.pullFullState()}
 						/>
+						{selectedLines && (
+							<Button
+								text={selectedLines.join("\n")}
+								tooltip="Selected port: click to deselect it"
+								onClick={() => dispatch(setBarSelection(null))}
+								activated
+								style={{
+									width: "inherit",
+									// the height of three lines (MIDI device), whatever the number of lines shown
+									height: 40,
+									boxSizing: "border-box",
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									padding: 0,
+									fontSize: "9px",
+									lineHeight: 1.2,
+									whiteSpace: "pre", // one name per line
+									overflow: "hidden",
+								}}
+							/>
+						)}
 					</div>
 				)}
 			</div>
