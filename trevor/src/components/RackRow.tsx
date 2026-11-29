@@ -350,6 +350,7 @@ const InlinedMidiSection = ({
 					gap: "2px",
 					...barGridStyle(horizontal, HORIZONTAL_ROWS),
 					padding: "2px",
+					marginBottom: "2px",
 				}}
 			>
 				{section.pads_or_keys && (
