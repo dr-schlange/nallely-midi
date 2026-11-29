@@ -14,35 +14,35 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useEffect, useRef, useState } from "react";
+import { useCounterZoom } from "../hooks/RackScaleContext";
+import { useBarLinking } from "../hooks/useBarLinking";
+import { useHighlightUnit } from "../hooks/useHighlightUnit";
+import { useLinkedIds } from "../hooks/useLinkedIds";
 import type {
 	MidiDevice,
 	MidiDeviceSection,
 	MidiParameter,
 	VirtualDevice,
 } from "../model";
-import { useCounterZoom } from "../hooks/RackScaleContext";
-import { useBarLinking } from "../hooks/useBarLinking";
-import { useHighlightUnit } from "../hooks/useHighlightUnit";
-import { useLinkedIds } from "../hooks/useLinkedIds";
 import { useTrevorDispatch, useTrevorSelector } from "../store";
 import { updateCCState } from "../store/runtimeSlice";
 import {
 	acceptedValueNumber,
 	internalSectionName,
 	isFloatRange,
-	parameterUUID,
 	mergeDevicesPreservingOrder,
+	parameterUUID,
 	saveDeviceOrder,
 } from "../utils/utils";
 import { useTrevorWebSocket } from "../websockets/websocket";
 import MidiDeviceComponent from "./DeviceComponent";
-import { PortDot } from "./PortDot";
 import {
 	DragHandle,
 	type DragHandleProps,
 	InlinedSortableList,
 } from "./InlinedSortableList";
 import { DeviceMenu } from "./ParameterMenu";
+import { PortDot } from "./PortDot";
 import { barGridStyle, HORIZONTAL_ROWS } from "./RackRowVirtual";
 import {
 	BarSlider,
@@ -61,9 +61,7 @@ interface RackRowProps {
 	onNonSectionClick: () => void;
 	onSectionScroll?: () => void;
 	onDeviceClick?: (device: MidiDevice) => void;
-	// opens the side panel on a device
 	onOpenPanel?: (device: MidiDevice | VirtualDevice) => void;
-	// the device shown in the open side panel ("id::repr"), if it is open
 	openPanelDevice?: string;
 	orientation?: "horizontal" | "vertical";
 }
@@ -142,7 +140,6 @@ export const RackRow = ({
 				onNonSectionClick();
 			}}
 		>
-			{/* a row of buttons, from the right: the next ones come on the left of this one */}
 			<div
 				className="rack-top-bar"
 				style={{ flexDirection: "row-reverse", ...counterZoom }}
@@ -234,7 +231,6 @@ const toCCValue = (p: MidiParameter, v: number | string): number => {
 	return acceptedValueNumber(index, p.accepted_values.length, p.range[1]);
 };
 
-// the linkable parameters of a section: keys, parameters, pitchwheels
 const sectionPortItems = (device: MidiDevice, section: MidiDeviceSection) => [
 	...(section.pads_or_keys
 		? [
@@ -269,7 +265,6 @@ const InlinedMidiSection = ({
 		...(section.pitchwheels ?? []),
 	] as MidiParameter[];
 	const [isOpen, setIsOpen] = useState(false);
-	// opened when one of its parameters has to be brought in view
 	const revealTarget = useTrevorSelector((state) => state.runTime.revealTarget);
 	useEffect(() => {
 		if (
@@ -278,11 +273,8 @@ const InlinedMidiSection = ({
 		)
 			setIsOpen(true);
 	}, [revealTarget]);
-	// vertical racks keep the label on the left and the port on the right; the swap is for
-	// the turned headers of horizontal racks, and for collapsed ones only
 	const flipped = horizontal && mirrored && !isOpen;
 	const trevorSocket = useTrevorWebSocket();
-	// only this section's slice: a CC elsewhere doesn't redraw it
 	const sectionCCValues = useTrevorSelector(
 		(state) =>
 			state.runTime.ccValues?.[device.id]?.[device.repr]?.[sectionName],
@@ -317,11 +309,9 @@ const InlinedMidiSection = ({
 					boxSizing: "border-box",
 					margin: "0",
 					padding: "3px",
-					// turned like the device title: reads bottom to top
 					writingMode: horizontal ? "vertical-rl" : undefined,
 					transform: horizontal ? "rotate(180deg)" : undefined,
 					cursor: "pointer",
-					// a long press on a title must not select its text
 					userSelect: "none",
 					WebkitUserSelect: "none",
 					WebkitTouchCallout: "none",
@@ -350,6 +340,7 @@ const InlinedMidiSection = ({
 					gap: "2px",
 					...barGridStyle(horizontal, HORIZONTAL_ROWS),
 					padding: "2px",
+					marginBottom: "3px",
 				}}
 			>
 				{section.pads_or_keys && (
@@ -395,7 +386,6 @@ const InlinedMidiSection = ({
 									p.name,
 									v,
 								);
-								// live values more prio than device.config, keep them sync with what was sent
 								dispatch(
 									updateCCState({
 										device_id: device.id,
@@ -410,7 +400,7 @@ const InlinedMidiSection = ({
 								sectionCCValues?.[p.name] ??
 								device.config?.[p.section_name]?.[p.name] ??
 								p.init_value ??
-								(range[0] + range[1]) / 2 // pitchwheels have no init_value: rest in the middle
+								(range[0] + range[1]) / 2
 							}
 						/>
 					);
@@ -431,13 +421,11 @@ const InlinedMidiDevice = ({
 	device: MidiDevice;
 	orientation?: "horizontal" | "vertical";
 	handleProps: DragHandleProps;
-	// name on the right and dots on the left, alternating along the rack
 	mirrored: boolean;
 	onOpenPanel?: (device: MidiDevice | VirtualDevice) => void;
 	openPanelDevice?: string;
 }) => {
 	const [isOpen, setIsOpen] = useState(false);
-	// opened when one of its parameters has to be brought in view
 	const revealTarget = useTrevorSelector((state) => state.runTime.revealTarget);
 	useEffect(() => {
 		if (
@@ -471,7 +459,7 @@ const InlinedMidiDevice = ({
 				width: horizontal ? undefined : "100%",
 				height: horizontal ? "calc(100% - 4px)" : undefined,
 				boxSizing: "border-box",
-				margin: horizontal ? "2px" : "2px 0", // 2px each side: the gap between devices turns too
+				margin: horizontal ? "2px" : "2px 0",
 				display: horizontal ? "flex" : "block",
 				padding: "1px",
 			}}
@@ -488,7 +476,6 @@ const InlinedMidiDevice = ({
 					backgroundColor: "gray",
 					color: "lightgray",
 					cursor: "pointer",
-					// a long press on a title must not select its text
 					userSelect: "none",
 					WebkitUserSelect: "none",
 					WebkitTouchCallout: "none",
@@ -579,7 +566,6 @@ const InlinedMidiDevice = ({
 	);
 };
 
-// for sortable components
 import {
 	restrictToHorizontalAxis,
 	restrictToParentElement,

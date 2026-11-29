@@ -680,7 +680,9 @@ export const CircularSlider = ({
 };
 
 const CONTINUOUS_SEND_MS = 50;
-const DOUBLE_TAP_MS = 250;
+const DOUBLE_TAP_MS = 200;
+const DRAG_THRESHOLD_MOUSE = 4;
+const DRAG_THRESHOLD_TOUCH = 10;
 
 export interface DropdownOption<K extends string | number> {
 	key: K;
@@ -1213,7 +1215,10 @@ export const BarSlider = ({
 	const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
 		if (!dragging.current || startY.current === null) return;
 		const yDelta = startY.current - e.clientY;
-		if (!hasMoved.current && Math.abs(yDelta) < 4) return;
+		const threshold = isTouch.current
+			? DRAG_THRESHOLD_TOUCH
+			: DRAG_THRESHOLD_MOUSE;
+		if (!hasMoved.current && Math.abs(yDelta) < threshold) return;
 		hasMoved.current = true;
 		cancelLongPress();
 

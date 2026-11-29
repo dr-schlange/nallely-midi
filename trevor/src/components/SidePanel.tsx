@@ -91,9 +91,9 @@ export const SidePanel = ({
 		(state) => state.runTime.associateMode,
 	);
 	const selectedLines = useMemo(() => {
-    if (!associateMode || barSelection === null) {
-      return null;
-    }
+		if (!associateMode || barSelection === null) {
+			return null;
+		}
 		const [deviceId, sectionName, portName] = barSelection.split("::");
 		const virtual = virtual_devices.find((d) => d.id === Number(deviceId));
 		const midi = midi_devices.find((d) => d.id === Number(deviceId));
