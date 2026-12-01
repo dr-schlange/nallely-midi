@@ -277,16 +277,16 @@ class VirtualDevice(threading.Thread):
         no_init=True,
         conversion_policy="round",
     )
-    pps_cv = VirtualParameter(
-        name="pps",
-        range=(0.1, 8192.0),
-        default=256.0,
-        no_init=True,
-    )
     timing_cv = VirtualParameter(
         name="timing",
         accepted_values=("sleep", "deadline", "catchup"),
         default="deadline",
+        no_init=True,
+    )
+    pps_cv = VirtualParameter(
+        name="pps",
+        range=(0.1, 8192.0),
+        default=256.0,
         no_init=True,
     )
 
@@ -348,8 +348,8 @@ class VirtualDevice(threading.Thread):
         self.ready_event = threading.Event()
         self.closed_ports = set()
         self._param_last_values = {}
+        self._timing = timing
         self._internal_conversion_setup()
-        self.timing = timing
         self.observers = []
         self._suspended = False
         self._suspended_policy = "default"
@@ -417,7 +417,7 @@ class VirtualDevice(threading.Thread):
             v.try_connection()
             cache[rname] = v
             setattr(instance, rname, v)
-        instance._vrefs = cache  # type: ignore
+        instance._vrefs = cache
 
     def _internal_init(self):
         for param in self.__class__.all_parameters():
@@ -836,6 +836,14 @@ class VirtualDevice(threading.Thread):
         value = float(value)
         if value > 0:
             self.target_cycle_time = 1 / value
+
+    @property
+    def timing(self):
+        return self._timing
+
+    @timing.setter
+    def timing(self, value):
+        self._timing = value
 
     def resume(self):
         if self.running and self.paused:

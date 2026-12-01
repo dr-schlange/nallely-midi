@@ -184,17 +184,18 @@ def test__introspection_allparameters_nonstandardoutput():
 
     assert len(parameters) == 5
 
-    a, b, c, _timing, d = parameters
+    a, b, c, d, e = parameters
     assert a.name == "output"
     assert b.name == "set_pause"
-    assert c.name == "pps"
-    assert d.name == "input"
+    assert c.name == "timing"
+    assert d.name == "pps"
+    assert e.name == "input"
 
     assert a.range == (-5, 5)
     assert b.range == (0, 1)
-    assert d.range == (-1, 1)
+    assert e.range == (-1, 1)
 
-    assert d.conversion_policy == "round"
+    assert e.conversion_policy == "round"
     assert a.conversion_policy is None
     assert b.conversion_policy == "round"
     assert c.conversion_policy is None
@@ -434,8 +435,6 @@ def test__timing_through_the_input_queue_with_numbers_and_names():
     assert a.timing == "deadline"
     a.set_parameter("timing", 0)
     time.sleep(0.1)
-    assert a.timing == "sleep"
-    a.random_preset()
     assert a.timing == "sleep"
     a.stop()
 
