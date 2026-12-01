@@ -265,6 +265,7 @@ class VDeviceMeta(type):
 
 # class VirtualDevice(threading.Thread, metaclass=VDeviceMeta):
 class VirtualDevice(threading.Thread):
+    CATCHUP_LIMIT = 16
     _devices_count: dict[str, int] = defaultdict(int)
     output_cv = VirtualParameter(name="output", range=(0, 127))
 
@@ -280,6 +281,12 @@ class VirtualDevice(threading.Thread):
         name="pps",
         range=(0.1, 8192.0),
         default=256.0,
+        no_init=True,
+    )
+    timing_cv = VirtualParameter(
+        name="timing",
+        accepted_values=("sleep", "deadline", "catchup"),
+        default="deadline",
         no_init=True,
     )
 
@@ -300,6 +307,7 @@ class VirtualDevice(threading.Thread):
         autoconnect: bool = False,
         disable_output: bool = False,
         pps: float | None = None,
+        timing: str = "deadline",
         **kwargs,
     ):
         from ..utils import ThreadSafeDefaultDict
@@ -341,6 +349,7 @@ class VirtualDevice(threading.Thread):
         self.closed_ports = set()
         self._param_last_values = {}
         self._internal_conversion_setup()
+        self.timing = timing
         self.observers = []
         self._suspended = False
         self._suspended_policy = "default"
@@ -582,6 +591,7 @@ class VirtualDevice(threading.Thread):
         perf_counter = time.perf_counter
         sleep = time.sleep
         next_tick = perf_counter()
+        compute_tick_wait = self._compute_tick_wait
         while self.running:
             try:
                 self.pause_event.wait()  # Block if paused
@@ -589,6 +599,7 @@ class VirtualDevice(threading.Thread):
                 if not self.running:
                     break
 
+                tick_start = perf_counter()
                 resume_suspended_tasks()
 
                 changed = set()
@@ -663,18 +674,30 @@ class VirtualDevice(threading.Thread):
                 if finished:
                     main_gen = None
 
-                next_tick += self.target_cycle_time
-                delay = next_tick - perf_counter()
+                delay, next_tick = compute_tick_wait(tick_start, next_tick)
                 if delay > 0:
                     sleep(delay)
-                else:
-                    next_tick = perf_counter()
             except Exception as e:
                 self.pause()
                 self.paused_on_exception = True
                 trace = traceback.format_exc()
                 for handler in self.exception_handlers:
                     handler(self, e, trace)
+
+    def _compute_tick_wait(self, tick_start, next_tick):
+        now = time.perf_counter()
+        mode = self.timing
+        if mode == "sleep":
+            delay = max(0.0, self.target_cycle_time - (now - tick_start))
+            return delay, now + delay
+
+        period = self.target_cycle_time
+        next_tick += period
+        delay = next_tick - now
+        if delay < 0 and (mode == "deadline" or delay < -self.CATCHUP_LIMIT * period):
+            next_tick = now
+
+        return delay, next_tick
 
     def send_out(
         self,

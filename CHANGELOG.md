@@ -7,13 +7,12 @@
 * Midi devices have now their own parent thread
 * Add stronger log conversion, and new asinh and exp conversion
 * Add cybernetic neurone and synapse as new modules
-* Add new interface for the patching modal
 * Add new tool to follow links and ports in the patching modal
-* Add new tool to quickly debug/monitor ports on the fly from the patching modal
-* Add new circular slider behavior for fine tuning (sliding on the left and right of the slider to add/remove decimals + slide up/down for incrementing/decrementing values). This feature was vibe-coded
+* Add new tool to quickly debug/monitor ports on the fly
+* Add new slider bar behavior for fine tuning (sliding on the left and right of the slider to add/remove decimals + slide up/down for incrementing/decrementing values). This feature was vibe-coded
 * Selection of a link in the patching modal is not on a longpress instead of a click (less error prone)
 * Add exposition of a running Nallely session as a POSIX filesystem
-* Add first minimal forth implementation to control a running Nallely session (can be booted from the mounted FS or from the cli after launching a session)
+* Add first minimal forth implementation to control a running Nallely session (can be booted from the mounted FS or from the cli after launching a session, still experimental the Forth vocab is not yet frozen)
 * Add log/log-flush commands in the cli after launching a session to display or flush the logs
 * Add new diode-like behavior neuron
 * Add new THAT (The Analog Thing) components simulator (integrator, comparator, multiplier, summer, inverter, coef/pots)
@@ -34,6 +33,7 @@
 * Add new ComFilter module
 * Add possibility to spawn a multiscope view from the debugger scope 
 * All devices gain a "pps" port (port per seconds) which gives the possibility to change the neurone/module sleep time dynamically and fine tune them, especially for hybrid modules
+* All devices gain a "timing" port (`sleep`, `deadline`, `catchup`, default `deadline`) to choose at run time how the loop waits between two ticks, and so how a device reacts to a loaded machine. The historical mode (prior to this version) was `sleep`, and can be set on all module/neuron at once, or per module/neuron.
 
 ### Fixes
 

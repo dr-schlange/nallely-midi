@@ -182,9 +182,9 @@ def test__introspection_allparameters_nonstandardoutput():
 
     parameters = A.all_parameters()
 
-    assert len(parameters) == 4
+    assert len(parameters) == 5
 
-    a, b, c, d = parameters
+    a, b, c, _timing, d = parameters
     assert a.name == "output"
     assert b.name == "set_pause"
     assert c.name == "pps"
@@ -390,6 +390,53 @@ def test__pps_through_the_input_queue_and_random_preset():
     assert a.pps == 100.0
     a.random_preset()
     assert a.pps == 100.0
+    a.stop()
+
+
+def test__timing_modes_wait_computation():
+    class A(VirtualDevice):
+        output_cv = VirtualParameter(name="output", range=(0, 1))
+
+    a = A(pps=100)  # period 10 ms
+    assert a.timing == "deadline"
+    now = time.perf_counter()
+    late = now - 0.05  # grid is 5 periods late
+
+    a.timing = "deadline"
+    delay, nxt = a._compute_tick_wait(now, late)
+    assert delay < 0 and nxt >= now  # restarts from now
+
+    a.timing = "catchup"
+    delay, nxt = a._compute_tick_wait(now, late)
+    assert delay < 0 and nxt == late + 0.01  # keeps the grid
+    delay, nxt = a._compute_tick_wait(now, now - 1.0)
+    assert nxt >= now  # too late
+
+    a.timing = "sleep"
+    delay, _ = a._compute_tick_wait(now - 0.004, late)  # 4 ms of work
+    assert 0.005 < delay <= 0.006
+    delay, _ = a._compute_tick_wait(now - 1.0, late)
+    assert delay == 0.0
+
+
+def test__timing_through_the_input_queue_with_numbers_and_names():
+    class A(VirtualDevice):
+        output_cv = VirtualParameter(name="output", range=(0, 1))
+
+    a = A(pps=300, timing="sleep")
+    assert a.timing == "sleep"
+    a.start()
+    a.set_parameter("timing", "catchup")
+    time.sleep(0.1)
+    assert a.timing == "catchup"
+    a.set_parameter("timing", 1)
+    time.sleep(0.1)
+    assert a.timing == "deadline"
+    a.set_parameter("timing", 0)
+    time.sleep(0.1)
+    assert a.timing == "sleep"
+    a.random_preset()
+    assert a.timing == "sleep"
     a.stop()
 
 
