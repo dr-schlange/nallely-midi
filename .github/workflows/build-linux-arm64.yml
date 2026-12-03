@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
+    container:
+          image: debian:bookworm
+
     steps:
       - uses: actions/checkout@v3
 
