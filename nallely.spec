@@ -33,7 +33,7 @@ exe = EXE(
     a.binaries,
     a.zipfiles,
     a.datas,
-    [],
+    [('X gil=0', None, 'OPTION')],
     name='nallely.bin',
     debug=False,
     strip=True,
@@ -41,5 +41,4 @@ exe = EXE(
     upx_exclude=[],
     runtime_tmpdir=None,
     console=True,
-    runtime_hooks=['force_nogil.py'],
 )

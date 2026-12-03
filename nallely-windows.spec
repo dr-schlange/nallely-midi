@@ -27,13 +27,13 @@ pyz = PYZ(a.pure, a.zipped_data)
 exe = EXE(
     pyz,
     a.scripts,
+    [('X gil=0', None, 'OPTION')],
     name='nallely',
     debug=False,
     strip=False,
     upx=True,
     console=True,
     exclude_binaries=True,
-    runtime_hooks=['force_nogil.py'],
 )
 
 coll = COLLECT(
