@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import __VERSION__, __VERSION_NAME__
+from nallely import __VERSION__, __VERSION_NAME__
 
 _LINUX = sys.platform.startswith("linux")
 

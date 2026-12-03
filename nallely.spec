@@ -14,9 +14,11 @@ a = Analysis(
     hiddenimports=['ruamel.yaml', 'mido.backends.rtmidi', 'psutil'],
     hookspath=[],
     excludes=[
-        'tkinter', 'test', 'unittest', 'doctest', 'lib2to3',
-        'multiprocessing', 'xmlrpc', 'xml.etree',
-        'concurrent', 'asyncio', 'email.mime', 'logging.config', 'logging.handlers', 'pygame'
+        'tkinter', 'test', 'unittest', 'doctest', 'lib2to3', 'multiprocessing',
+        'xmlrpc', 'xml', 'email.mime', 'logging.config', 'pygame',
+        'pydoc', 'pydoc_data', 'idlelib', 'ensurepip', 'venv', 'turtle', 'curses',
+        'sqlite3', 'dbm', 'smtplib', 'imaplib', 'poplib', 'ftplib', 'mailbox', 'wsgiref',
+        'zoneinfo',
     ],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
