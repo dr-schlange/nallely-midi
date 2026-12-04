@@ -11,7 +11,7 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=trevor_ui_data,
-    hiddenimports=['ruamel.yaml', 'mido.backends.rtmidi', 'psutil'],
+    hiddenimports=['ruamel.yaml', 'mido.backends.rtmidi', 'psutil', 'nallely.lisa', 'pyfuse3._pyfuse3'],
     hookspath=[],
     excludes=[
         'tkinter', 'test', 'unittest', 'doctest', 'lib2to3', 'multiprocessing',

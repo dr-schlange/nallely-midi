@@ -9,7 +9,7 @@ trevor_ui_data = [(str(Path(trevor_ui_dir)), trevor_ui_dir)]
 a = Analysis(
     ['nallely/cli.py'],
     datas=trevor_ui_data,
-    hiddenimports=['ruamel.yaml', 'mido.backends.rtmidi', 'psutil'],
+    hiddenimports=['ruamel.yaml', 'mido.backends.rtmidi', 'psutil', 'nallely.lisa'],
     hookspath=[],
     excludes=[
         'tkinter', 'test', 'unittest', 'doctest', 'lib2to3', 'multiprocessing',

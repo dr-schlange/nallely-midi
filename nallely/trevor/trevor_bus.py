@@ -1018,10 +1018,11 @@ def start_trevor(
             from ..devices import NTS1, Minilogue  # noqa, we include them
 
         if include_experimental:
-            from ..experimental import (  # noqa, we include the experimental devices
-                InstanceCreator,
-                RandomPatcher,
+            from ..experimental import (
+                InstanceCreator,  # noqa we include the experimental devices
+                RandomPatcher,  # noqa we include the experimental devices
             )
+            from ..lisa import LISA, Lisa, LisaHR  # noqa
 
         loaded_paths = loaded_paths or []
         load_modules(loaded_paths)
