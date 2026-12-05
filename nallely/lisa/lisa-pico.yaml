@@ -75,6 +75,18 @@ dr-schlange:
         cc: 104
         description: "B5"
         init: 0
+      b6:
+        cc: 20
+        description: "B6"
+        init: 0
+      b7:
+        cc: 21
+        description: "B7"
+        init: 0
+      b8:
+        cc: 22
+        description: "B8"
+        init: 0
     envelope:
       attack:
         cc: 11
