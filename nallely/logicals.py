@@ -328,22 +328,26 @@ class Latch(VirtualDevice):
 
 
 class FlipFlop(VirtualDevice):
+    """
+    Simple flip flop implementation
+    """
+
     data_toggle_cv = VirtualParameter(
         name="data_toggle", range=(0, 1), conversion_policy="round"
     )
     clock_cv = VirtualParameter(name="clock", range=(0, 1), conversion_policy=">0")
     reset_cv = VirtualParameter(name="reset", range=(0, 1), conversion_policy="round")
-    mode_cv = VirtualParameter(name="mode", accepted_values=("data", "toggle"))
-
-    def __post_init__(self, **kwargs):
-        return {"target_cycle_time": 0.01}
+    mode_cv = VirtualParameter(
+        name="mode", accepted_values=("data", "toggle"), default="toggle"
+    )
+    output_cv = VirtualParameter(name="output", range=(0, 1), default=0)
 
     @on(clock_cv, edge="rising")
     def rising_clock(self, value, ctx):
         if self.mode == "data":  # type: ignore
             return self.data_toggle  # type: ignore
-        elif self.data_toggle > 0:  # type: ignore
-            return 1 - self.output  # type: ignore
+        output = self.output
+        return 1 - (output if output is not None else 0)
 
     @on(reset_cv, edge="rising")
     def reset_out(self, value, ctx):
