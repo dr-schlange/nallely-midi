@@ -45,6 +45,9 @@ class ButtonsSection(nallely.Module):
     b3 = nallely.ModuleParameter(102, description="B3")
     b4 = nallely.ModuleParameter(103, description="B4")
     b5 = nallely.ModuleParameter(104, description="B5")
+    pot_switch = nallely.ModuleParameter(
+        20, description="Pot switch state (127 on, 0 off)"
+    )
 
 
 class EnvelopeSection(nallely.Module):

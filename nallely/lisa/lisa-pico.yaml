@@ -75,6 +75,10 @@ dr-schlange:
         cc: 104
         description: "B5"
         init: 0
+      pot_switch:
+        cc: 20
+        description: "Pot switch state (127 on, 0 off)"
+        init: 0
     envelope:
       attack:
         cc: 11
