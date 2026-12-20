@@ -120,6 +120,24 @@ dr-schlange:
         description: "Filter Resonance"
         init: 0
         hr: unipolar
+    ringmod:
+      carrier: "pitchwheel+stream+channel13"
+      ratio:
+        cc: 24
+        description: "Ring mod carrier speed, as a ratio of the note's pitch"
+        init: 16
+        hr: unipolar
+      amount:
+        cc: 25
+        description: "Ring mod dry/wet"
+        init: 64
+        hr: unipolar
+      sync:
+        cc: 26
+        description: "Ring mod hard sync"
+        accepted_values:
+          - "OFF"
+          - "ON"
     modulation:
       timbre:
         cc: 9

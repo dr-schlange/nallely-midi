@@ -59,6 +59,19 @@ class FilterSection(nallely.Module):
     resonance = nallely.ModuleParameter(71, description="Filter Resonance")
 
 
+class RingmodSection(nallely.Module):
+    carrier = nallely.ModulePitchwheel(channel=13, stream=True)
+    ratio = nallely.ModuleParameter(
+        24,
+        init_value=16,
+        description="Ring mod carrier speed, as a ratio of the note's pitch",
+    )
+    amount = nallely.ModuleParameter(25, init_value=64, description="Ring mod dry/wet")
+    sync = nallely.ModuleParameter(
+        26, description="Ring mod hard sync", accepted_values=["OFF", "ON"]
+    )
+
+
 class ModulationSection(nallely.Module):
     timbre = nallely.ModuleParameter(9, description="Timbre")
     timbre_mod = nallely.ModuleParameter(16, description="Timbre Modulation")
@@ -194,6 +207,7 @@ class Lisa(nallely.MidiDevice):
     buttons: ButtonsSection
     envelope: EnvelopeSection
     filter: FilterSection
+    ringmod: RingmodSection
     modulation: ModulationSection
     wavetable: WavetableSection
     features: FeaturesSection
@@ -221,6 +235,10 @@ class Lisa(nallely.MidiDevice):
     @property
     def filter(self) -> FilterSection:
         return self.modules.filter
+
+    @property
+    def ringmod(self) -> RingmodSection:
+        return self.modules.ringmod
 
     @property
     def modulation(self) -> ModulationSection:
