@@ -138,7 +138,50 @@ meta: disable default output
 </details>
 
 <details>
-    <summary>Comparator: No description/documentation</summary>
+    <summary>CombFilter: CombFilter</summary>
+
+
+```
+
+CombFilter
+
+inputs:
+* input_cv [-1, 1] init=0: Input signal
+* delay_cv [1, 512] init=64 <any>: Delay length in samples (M)
+* alpha_cv [-0.99, 0.99] init=0.5: Feedback/feedforward gain
+* mode_cv [0, 1] round init=1: 0=Feedforward (FIR), 1=Feedback (IIR)
+* gain_cv [0.1, 10] init=1: Final output drive
+
+outputs:
+* output_cv [-1, 1]: Filter output
+
+type: continuous
+category: filter
+
+```
+
+</details>
+
+<details>
+    <summary>Comparator: </summary>
+
+
+```
+Simple comparator, comparing 2 sampled point at the time
+
+inputs:
+* a_cv [-1, 1] init=0 any: first signal
+* b_cv [-1, 1] init=0 any: second signal
+* comparator_cv [=, >, >=, <, <=, <>] init="=" any: second signal
+* type_cv [ondemand, continuous] init="continuous": ondemand or continuous
+
+outputs:
+* output_cv [0, 1]: result of the comparison
+
+type: hybrid
+category: operator
+
+```
 
 </details>
 
@@ -401,7 +444,14 @@ meta: disable default output
 </details>
 
 <details>
-    <summary>FlipFlop: No description/documentation</summary>
+    <summary>FlipFlop: Simple flip flop implementation</summary>
+
+
+```
+
+Simple flip flop implementation
+
+```
 
 </details>
 
@@ -472,7 +522,7 @@ inputs:
 * waveform_cv [pulse, invert_sawtooth, random, smooth_random_exp, smooth_random_cosine, white_noise, half_wave_rectified_sine, sine, triangle, square, sawtooth]: Waveform of the main output
 * speed_cv [0, 20] init=1 <any>: LFO speed (cycle per seconds)
 * sync_cv [0, 1] init=0 <rising>: sync LFO speed (per second tick)
-* pps_cv [50, 8192] init=259 <any>: number of points per seconds
+* pps_cv [50, 8192] init=256 <any>: number of points per seconds
 * subdiv_cv [4/1, 2/1, 1/1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/1t, 1/2t, 1/4t, 1/8t, 1/16t, 1/32t] init=1/1: sub-division when synced
 * phase_cv [0, 1]: LFO phase
 * lower_bound_cv [-1, 1] init=-1 <any>: lower bound the LFO can reach
@@ -1078,7 +1128,25 @@ category: filter
 </details>
 
 <details>
-    <summary>WindowDetector: No description/documentation</summary>
+    <summary>WindowDetector: </summary>
+
+
+```
+Window Detector, send a 1 when a value is between two other values
+
+inputs:
+* input_cv [-1, 1] init=0: input signal
+* upperbound_cv [-1, 1] init=1: upper bound of the detection window
+* upperbound_cv [-1, 1] init=-1: lower bound of the detection window
+* type_cv [ondemand, continuous] init="continuous": ondemand or continuous
+
+
+outputs:
+* output_cv [0, 1]: result of the comparison
+
+
+
+```
 
 </details>
 

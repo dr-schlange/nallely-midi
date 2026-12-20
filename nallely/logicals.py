@@ -1,25 +1,29 @@
-from decimal import Decimal
-from typing import Any
-
 from .core import VirtualDevice, VirtualParameter, on
 from .core.world import ThreadContext
 
 
 class Comparator(VirtualDevice):
-    a_cv = VirtualParameter(name="a", range=(None, None))
-    b_cv = VirtualParameter(name="b", range=(None, None))
+    """Simple comparator, comparing 2 sampled point at the time
+
+    inputs:
+    * a_cv [-1, 1] init=0 any: first signal
+    * b_cv [-1, 1] init=0 any: second signal
+    * comparator_cv [=, >, >=, <, <=, <>] init="=" any: second signal
+    * type_cv [ondemand, continuous] init="continuous": ondemand or continuous
+
+    outputs:
+    * output_cv [0, 1]: result of the comparison
+
+    type: hybrid
+    category: operator
+    """
+    a_cv = VirtualParameter(name="a", range=(-1, 1))
+    b_cv = VirtualParameter(name="b", range=(-1, 1))
     comparator_cv = VirtualParameter(
         name="comparator", accepted_values=("=", ">", ">=", "<", "<=", "<>")
     )
     type_cv = VirtualParameter(name="type", accepted_values=("ondemand", "continuous"))
-
-    @property
-    def min_range(self):
-        return 0
-
-    @property
-    def max_range(self):
-        return 1
+    output_cv = VirtualParameter(name="output", range=(0, 1))
 
     comparators_map = {
         "=": lambda a, b: 1 if a == b else 0,
@@ -59,11 +63,27 @@ class Comparator(VirtualDevice):
 
 
 class WindowDetector(VirtualDevice):
-    input_cv = VirtualParameter(name="input", range=(None, None))
-    upperbound_cv = VirtualParameter(name="upperbound", range=(None, None))
-    lowerbound_cv = VirtualParameter(name="lowerbound", range=(None, None))
+    """Window Detector, send a 1 when a value is between two other values
 
-    type_cv = VirtualParameter(name="type", accepted_values=("ondemand", "continuous"))
+    inputs:
+    * input_cv [-1, 1] init=0: input signal
+    * upperbound_cv [-1, 1] init=1: upper bound of the detection window
+    * upperbound_cv [-1, 1] init=-1: lower bound of the detection window
+    * type_cv [ondemand, continuous] init="continuous": ondemand or continuous
+
+
+    outputs:
+    * output_cv [0, 1]: result of the comparison
+
+
+    """
+    input_cv = VirtualParameter(name="input", range=(-1, 1))
+    upperbound_cv = VirtualParameter(name="upperbound", range=(-1, 1))
+    lowerbound_cv = VirtualParameter(name="lowerbound", range=(-1, 1))
+
+    type_cv = VirtualParameter(name="type", accepted_values=("ondemand", "continuous"), default="continuous")
+    output_cv = VirtualParameter(name="output", range=(0, 1))
+
 
     @property
     def min_range(self):
