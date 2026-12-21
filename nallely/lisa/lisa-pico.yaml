@@ -120,6 +120,11 @@ dr-schlange:
         description: "Filter Resonance"
         init: 0
         hr: unipolar
+      env_amount:
+        cc: 76
+        description: "Filter envelope amount: each note envelope opens the filter above the cutoff"
+        init: 0
+        hr: unipolar
     ringmod:
       carrier: "pitchwheel+stream+channel13"
       ratio:

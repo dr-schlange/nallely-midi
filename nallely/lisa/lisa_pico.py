@@ -57,6 +57,10 @@ class FilterSection(nallely.Module):
     )
     cutoff = nallely.ModuleParameter(74, description="Filter Cutoff")
     resonance = nallely.ModuleParameter(71, description="Filter Resonance")
+    env_amount = nallely.ModuleParameter(
+        76,
+        description="Filter envelope amount: each note envelope opens the filter above the cutoff",
+    )
 
 
 class RingmodSection(nallely.Module):
