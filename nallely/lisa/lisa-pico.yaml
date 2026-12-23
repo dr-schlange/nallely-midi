@@ -135,7 +135,7 @@ dr-schlange:
       amount:
         cc: 25
         description: "Ring mod dry/wet"
-        init: 64
+        init: 0
         hr: unipolar
       sync:
         cc: 26

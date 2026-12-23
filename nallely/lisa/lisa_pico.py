@@ -70,7 +70,7 @@ class RingmodSection(nallely.Module):
         init_value=16,
         description="Ring mod carrier speed, as a ratio of the note's pitch",
     )
-    amount = nallely.ModuleParameter(25, init_value=64, description="Ring mod dry/wet")
+    amount = nallely.ModuleParameter(25, description="Ring mod dry/wet")
     sync = nallely.ModuleParameter(
         26, description="Ring mod hard sync", accepted_values=["OFF", "ON"]
     )

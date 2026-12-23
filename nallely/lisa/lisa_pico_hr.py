@@ -90,10 +90,7 @@ class RingmodSection(nallely.Module):
         high_res="unipolar",
     )
     amount = nallely.ModuleParameter(
-        25,
-        init_value=0.5039370078740157,
-        description="Ring mod dry/wet",
-        high_res="unipolar",
+        25, description="Ring mod dry/wet", high_res="unipolar"
     )
     sync = nallely.ModuleParameter(
         26, description="Ring mod hard sync", accepted_values=["OFF", "ON"]
