@@ -123,8 +123,8 @@ dr-schlange:
       env_amount:
         cc: 76
         description: "Filter envelope amount: each note envelope opens the filter above the cutoff"
-        init: 0
-        hr: unipolar
+        init: 64
+        hr: bipolar
     ringmod:
       carrier: "pitchwheel+stream+channel13"
       ratio:

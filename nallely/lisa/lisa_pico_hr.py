@@ -76,8 +76,9 @@ class FilterSection(nallely.Module):
     )
     env_amount = nallely.ModuleParameter(
         76,
+        init_value=0.0000,
         description="Filter envelope amount: each note envelope opens the filter above the cutoff",
-        high_res="unipolar",
+        high_res="bipolar",
     )
 
 
